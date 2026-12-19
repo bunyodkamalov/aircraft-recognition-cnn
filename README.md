@@ -1,2 +1,128 @@
-# aircraft-recognition-cnn
-CNN-based aircraft classification (small, medium, large civil) from RarePlanes satellite imagery. Compares a custom CNN with EfficientNetB0 transfer learning and studies the synthetic-to-real domain gap. TensorFlow/Keras, Kaggle notebook.
+# Aircraft-type recognition from synthetic to real satellite imagery
+
+**Team Pioneers:** Bunyod Kamalov, Ece Yanar
+
+This project classifies civil aircraft in satellite image crops into three size classes (**small**, **medium** and **large civil**). We compare a CNN trained from scratch with a transfer-learning model (EfficientNetB0 pretrained on ImageNet). We also test how well a model trained **only on synthetic images** works on real satellite imagery.
+
+## Repository structure
+
+```
+.
+├── notebooks/
+│   └── aircraft-recognition-cnn.ipynb   # full pipeline: data, training, evaluation
+├── figures/                             # all plots and the results table
+│   ├── model_comparison.csv
+│   └── *.png
+└── README.md
+```
+
+## Dataset
+
+We use aircraft crops from the [RarePlanes](https://registry.opendata.aws/rareplanes/) dataset (CosmiQ Works / AI.Reverie). All images are 128×128 RGB.
+
+| Split | Images | Use |
+|---|---|---|
+| Real train | 10,375 | split 85/15 into train (8,819) and validation (1,556) |
+| Real test | 3,404 | official test set, kept untouched for final evaluation |
+| Synthetic train | 9,275 | synthetic-to-real experiment |
+
+The real data is strongly imbalanced: `large_civil` has only about 500 training images. That is why we use **class weights** in the loss and report **macro-F1** as the main metric.
+
+![Class distribution](figures/01_class_distribution.png)
+
+![Sample images](figures/02_sample_images.png)
+
+**Augmentation.** Satellite images have no fixed "up", so during training we apply random horizontal and vertical flips, rotation (±90°), zoom (10%) and contrast changes (20%).
+
+![Augmentation examples](figures/03_augmentation_examples.png)
+
+## Models
+
+### 1. Custom CNN (baseline, trained from scratch)
+- 4 convolutional blocks (32, 64, 128 and 256 filters). Each block has two 3×3 conv layers with Batch Normalization and ReLU, then 2×2 max pooling
+- Global Average Pooling, then Dropout 0.4, Dense 128 (ReLU), Dropout 0.3 and a softmax output
+- About 1.2M parameters
+- Adam (lr = 1e-3), early stopping, learning-rate reduction on plateau, best checkpoint by validation loss
+
+### 2. EfficientNetB0 (transfer learning)
+- ImageNet-pretrained backbone with a new head (GAP, Dropout 0.3, softmax), about 4.05M parameters
+- **Phase 1, feature extraction:** frozen backbone, train only the head (lr = 1e-3, 8 epochs)
+- **Phase 2, fine-tuning:** unfreeze the top 40 backbone layers (lr = 1e-5, up to 20 epochs, early stopping). BatchNorm layers stay frozen for stability
+- Same augmentation and class weights as the custom CNN, so the comparison is fair
+
+### 3. EfficientNetB0, synthetic only
+- Same architecture with a frozen backbone, head trained for 8 epochs **only on synthetic images**, then evaluated on the real test set
+
+## Results
+
+All results are on the real test set (3,404 images).
+
+| Model | Test accuracy | Macro-F1 | Parameters (M) | Training time (min) |
+|---|---|---|---|---|
+| Custom CNN | 63.5% | 0.570 | 1.21 | 7.7 |
+| **EfficientNetB0 (TL)** | **83.5%** | **0.774** | 4.05 | 8.1 |
+| EfficientNetB0 (synthetic only) | 65.1% | 0.602 | 4.05 | n/a |
+
+Recall per class, from the confusion matrices:
+
+| Model | small_civil | medium_civil | large_civil |
+|---|---|---|---|
+| Custom CNN | 0.88 | 0.31 | 1.00 |
+| EfficientNetB0 (TL) | 0.92 | 0.74 | 0.91 |
+| EfficientNetB0 (synthetic only) | 0.67 | 0.60 | 0.79 |
+
+One-vs-rest ROC AUC:
+
+| Model | small_civil | medium_civil | large_civil |
+|---|---|---|---|
+| Custom CNN | 0.976 | 0.791 | 0.932 |
+| EfficientNetB0 (TL) | 0.988 | 0.931 | 0.968 |
+
+### Key findings
+- **Transfer learning wins clearly.** EfficientNetB0 beats the custom CNN by about 20 points of accuracy (83.5% vs 63.5%) and 0.20 macro-F1, with almost the same training time. Pretrained features help a lot when labelled data is limited and imbalanced.
+- **Medium vs large is the hard pair.** The custom CNN predicts most `medium_civil` aircraft as `large_civil` (62%). EfficientNetB0 cuts that to 22%, but it is still its main error. The two classes look alike from above, and the high class weight on `large_civil` pushes predictions toward it.
+- **Synthetic data alone does not close the domain gap.** The synthetic-only model reaches 65.1% accuracy, about 18 points below the model trained on real data.
+
+### Training curves
+
+| Custom CNN | EfficientNetB0 |
+|---|---|
+| ![Custom CNN curves](figures/custom_cnn_curves.png) | ![EfficientNetB0 curves](figures/efficientnetb0_curves.png) |
+
+### Confusion matrices
+
+**Custom CNN**
+![Custom CNN confusion matrix](figures/custom_cnn_confusion_matrix.png)
+
+**EfficientNetB0 (TL)**
+![EfficientNetB0 confusion matrix](figures/efficientnetb0_confusion_matrix.png)
+
+**EfficientNetB0 (synthetic only)**
+![Synthetic-only confusion matrix](figures/synthetic-only_efficientnetb0_confusion_matrix.png)
+
+### ROC curves
+![ROC curves](figures/roc_curves.png)
+
+### Error analysis
+Misclassified test images from EfficientNetB0. Besides medium/large confusion, errors come from aircraft that are partly cropped, shadowed, blurry or on low-contrast backgrounds.
+
+![Error analysis](figures/error_analysis.png)
+
+## How to run
+
+The notebook was built for Kaggle with a GPU.
+
+1. Add the RarePlanes crops dataset to the notebook. It needs a folder with `real/train`, `real/test` and `synthetic/train`, each holding `small_civil`, `medium_civil` and `large_civil` subfolders. The notebook finds that folder under `/kaggle/input` automatically.
+2. Open `notebooks/aircraft-recognition-cnn.ipynb` and run all cells.
+3. Figures and `model_comparison.csv` are written to `/kaggle/working/figures`, and models to `/kaggle/working/models`.
+
+**Requirements:** Python 3, TensorFlow / Keras, NumPy, pandas, scikit-learn, matplotlib, seaborn.
+
+> Results can vary by a few percentage points between runs, because GPU training is not fully deterministic, even with a fixed seed (42).
+
+## Future work
+- Train on a mix of synthetic and real data
+- Domain adaptation methods (for example DANN)
+- Higher input resolution
+- Tune the class weights to reduce medium-to-large errors
+- Grad-CAM to see what the models look at
