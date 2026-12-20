@@ -6,6 +6,8 @@
 
 This project sorts civil aircraft in satellite image crops into three size classes: **small**, **medium** and **large civil**. We compare a CNN trained from scratch with a transfer-learning model, EfficientNetB0 pretrained on ImageNet. We also test how well a model trained **only on synthetic images** works on real satellite imagery.
 
+**Links:** [Kaggle notebook](https://www.kaggle.com/code/bunyodkamalov1/aircraft-recognition-cnn-rareplanes) · [Kaggle dataset](https://www.kaggle.com/datasets/bunyodkamalov1/rareplanes) · [Zenodo DOI](https://doi.org/10.5281/zenodo.25463969)
+
 ## Repository structure
 
 ```
@@ -21,7 +23,7 @@ This project sorts civil aircraft in satellite image crops into three size class
 
 ## Dataset
 
-We use aircraft crops from the [RarePlanes](https://registry.opendata.aws/rareplanes/) dataset (CosmiQ Works / AI.Reverie, CC BY-SA 4.0). All images are 128×128 RGB.
+We use aircraft crops from the [RarePlanes](https://registry.opendata.aws/rareplanes/) dataset (CosmiQ Works / AI.Reverie, CC BY-SA 4.0). Our 128×128 crops are on Kaggle: [RarePlanes Aircraft Crops](https://www.kaggle.com/datasets/bunyodkamalov1/rareplanes).
 
 | Split | Images | Use |
 |---|---|---|
@@ -60,11 +62,11 @@ The real data is very imbalanced: `large_civil` has only about 500 training imag
 
 All results are on the real test set (3,404 images).
 
-| Model | Test accuracy | Macro-F1 | Parameters (M) |
-|---|---|---|---|
-| Custom CNN | 73.1% | 0.64 | 1.21 |
-| **EfficientNetB0 (TL)** | **82.5%** | **0.77** | 4.05 |
-| EfficientNetB0 (synthetic only) | 67.4% | 0.62 | 4.05 |
+| Model | Test accuracy | Macro-F1 | Parameters (M) | Training time (min) |
+|---|---|---|---|---|
+| Custom CNN | 63.5% | 0.57 | 1.21 | 7.7 |
+| **EfficientNetB0 (TL)** | **83.5%** | **0.77** | 4.05 | 8.1 |
+| EfficientNetB0 (synthetic only) | 65.1% | 0.60 | 4.05 | n/a |
 
 Recall per class, from the confusion matrices:
 
@@ -82,9 +84,9 @@ One-vs-rest ROC AUC:
 | EfficientNetB0 (TL) | 0.988 | 0.931 | 0.968 |
 
 ### Key findings
-- **Transfer learning wins clearly.** EfficientNetB0 beats the custom CNN by about 9 points of accuracy (82.5% vs 73.1%) and 0.13 macro-F1, at almost the same training time. Pretrained features help a lot when labelled data is limited and imbalanced.
-- **Medium vs large is the hard pair.** The custom CNN classifies many `medium_civil` aircraft as `large_civil`. EfficientNetB0 makes this mistake much less often, but it is still its main error. The two classes look alike from above, and the high class weight on `large_civil` pulls predictions toward it.
-- **Synthetic data alone does not close the domain gap.** The synthetic-only model reaches 67.4% accuracy, about 15 points below the model trained on real data.
+- **Transfer learning wins clearly.** EfficientNetB0 beats the custom CNN by 20 points of accuracy (83.5% vs 63.5%) and 0.20 macro-F1, at almost the same training time. Pretrained features help a lot when labelled data is limited and imbalanced.
+- **Medium vs large is the hard pair.** The custom CNN classifies 62% of `medium_civil` aircraft as `large_civil`. EfficientNetB0 cuts that to 22%, but it is still its main error. The two classes look alike from above, and the high class weight on `large_civil` pulls predictions toward it.
+- **Synthetic data alone does not close the domain gap.** The synthetic-only model reaches 65.1% accuracy, about 18 points below the model trained on real data.
 
 ### Training curves
 
@@ -96,46 +98,3 @@ One-vs-rest ROC AUC:
 
 **Custom CNN**
 ![Custom CNN confusion matrix](figures/custom_cnn_confusion_matrix.png)
-
-**EfficientNetB0 (TL)**
-![EfficientNetB0 confusion matrix](figures/efficientnetb0_confusion_matrix.png)
-
-**EfficientNetB0 (synthetic only)**
-![Synthetic-only confusion matrix](figures/synthetic-only_efficientnetb0_confusion_matrix.png)
-
-### ROC curves
-![ROC curves](figures/roc_curves.png)
-
-### Error analysis
-Misclassified test images from EfficientNetB0. Besides the medium/large confusion, errors come from aircraft that are partly cropped, shadowed or blurry, or that sit on low-contrast backgrounds.
-
-![Error analysis](figures/error_analysis.png)
-
-## How to run
-
-The notebook was built for Kaggle with a GPU.
-
-1. Add the RarePlanes crops dataset to the notebook. It needs a folder with `real/train`, `real/test` and `synthetic/train`, each with `small_civil`, `medium_civil` and `large_civil` subfolders. The notebook finds that folder under `/kaggle/input` by itself.
-2. Open `notebooks/aircraft-recognition-cnn.ipynb` and run all cells.
-3. Figures and `model_comparison.csv` are saved to `/kaggle/working/figures`, and models to `/kaggle/working/models`.
-
-**Requirements:** Python 3, TensorFlow / Keras, NumPy, pandas, scikit-learn, matplotlib, seaborn.
-
-> Results can vary by a few percentage points between runs, because GPU training is not fully deterministic, even with a fixed seed (42).
-
-## Future work
-- Train on a mix of synthetic and real data
-- Domain adaptation methods (for example DANN)
-- Higher input resolution
-- Tune the class weights to reduce medium-to-large errors
-- Grad-CAM to see what the models look at
-
-## Citation
-
-If you use this work, please cite:
-
-> Bunyod Kamalov. (2026). bunyodkamalov/aircraft-recognition-cnn: v1.0.0 – Phase 2 submission (Version v1.0.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25463969
-
-## License
-
-The code is released under the MIT License (see `LICENSE`). The RarePlanes data is licensed under CC BY-SA 4.0.
