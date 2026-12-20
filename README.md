@@ -98,3 +98,46 @@ One-vs-rest ROC AUC:
 
 **Custom CNN**
 ![Custom CNN confusion matrix](figures/custom_cnn_confusion_matrix.png)
+
+**EfficientNetB0 (TL)**
+![EfficientNetB0 confusion matrix](figures/efficientnetb0_confusion_matrix.png)
+
+**EfficientNetB0 (synthetic only)**
+![Synthetic-only confusion matrix](figures/synthetic-only_efficientnetb0_confusion_matrix.png)
+
+### ROC curves
+![ROC curves](figures/roc_curves.png)
+
+### Error analysis
+Misclassified test images from EfficientNetB0. Besides the medium/large confusion, errors come from aircraft that are partly cropped, shadowed or blurry, or that sit on low-contrast backgrounds.
+
+![Error analysis](figures/error_analysis.png)
+
+## How to run
+
+The notebook was built for Kaggle with a GPU. The easiest way is to open the [Kaggle notebook](https://www.kaggle.com/code/bunyodkamalov1/aircraft-recognition-cnn-rareplanes), which already has the dataset attached.
+
+1. Add the [RarePlanes crops dataset](https://www.kaggle.com/datasets/bunyodkamalov1/rareplanes) to the notebook. It needs a folder with `real/train`, `real/test` and `synthetic/train`, each with `small_civil`, `medium_civil` and `large_civil` subfolders. The notebook finds that folder under `/kaggle/input` by itself.
+2. Open `notebooks/aircraft-recognition-cnn.ipynb` and run all cells.
+3. Figures and `model_comparison.csv` are saved to `/kaggle/working/figures`, and models to `/kaggle/working/models`.
+
+**Requirements:** Python 3, TensorFlow / Keras, NumPy, pandas, scikit-learn, matplotlib, seaborn.
+
+> Results can vary by a few percentage points between runs, because GPU training is not fully deterministic, even with a fixed seed (42).
+
+## Future work
+- Train on a mix of synthetic and real data
+- Domain adaptation methods (for example DANN)
+- Higher input resolution
+- Tune the class weights to reduce medium-to-large errors
+- Grad-CAM to see what the models look at
+
+## Citation
+
+If you use this work, please cite:
+
+> Bunyod Kamalov. (2026). bunyodkamalov/aircraft-recognition-cnn: v1.0.0 – Phase 2 submission (Version v1.0.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25463969
+
+## License
+
+The code is released under the MIT License (see `LICENSE`). The RarePlanes data is licensed under CC BY-SA 4.0.
