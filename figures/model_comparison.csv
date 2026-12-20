@@ -1,5 +1,4 @@
 Model,Test accuracy,Macro-F1,Parameters (M),Training time (min)
 Custom CNN,0.6351,0.5701,1.2084,7.704
 EfficientNetB0 (TL),0.8346,0.7739,4.0534,8.0502
-EfficientNetB0 (synthetic only),0.708,0.6428,4.0534,
 EfficientNetB0 (synthetic only),0.6507,0.6024,4.0534,
