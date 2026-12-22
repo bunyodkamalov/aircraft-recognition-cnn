@@ -1,17 +1,27 @@
 # Aircraft-type recognition from synthetic to real satellite imagery
 
 [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25463969.svg)](https://doi.org/10.5281/zenodo.25463969)
+[![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://aircraft-recognition-cnn.streamlit.app/)
 
 **Team Pioneers:** Bunyod Kamalov, Ece Yanar
 
 This project sorts civil aircraft in satellite image crops into three size classes: **small**, **medium** and **large civil**. We compare a CNN trained from scratch with a transfer-learning model, EfficientNetB0 pretrained on ImageNet. We also test how well a model trained **only on synthetic images** works on real satellite imagery.
 
-**Links:** [Kaggle notebook](https://www.kaggle.com/code/bunyodkamalov1/aircraft-recognition-cnn-rareplanes) · [Kaggle dataset](https://www.kaggle.com/datasets/bunyodkamalov1/rareplanes) · [Zenodo DOI](https://doi.org/10.5281/zenodo.25463969)
+**Links:** [Live web app](https://aircraft-recognition-cnn.streamlit.app/) · [Kaggle notebook](https://www.kaggle.com/code/bunyodkamalov1/aircraft-recognition-cnn-rareplanes) · [Kaggle dataset](https://www.kaggle.com/datasets/bunyodkamalov1/rareplanes) · [Zenodo DOI](https://doi.org/10.5281/zenodo.25463969)
 
 ## Repository structure
 
 ```
 .
+├── .streamlit/
+│   └── config.toml                      # web app theme
+├── app/
+│   ├── app.py                           # Streamlit web app (front end)
+│   ├── requirements.txt                 # app dependencies
+│   └── samples/                         # 9 real test crops (3 per class)
+├── models/
+│   ├── custom_cnn.keras                 # trained custom CNN
+│   └── efficientnetb0.keras             # fine-tuned EfficientNetB0
 ├── notebooks/
 │   └── aircraft-recognition-cnn.ipynb   # full pipeline: data, training, evaluation
 ├── figures/                             # all plots and the results table
@@ -113,7 +123,25 @@ Misclassified test images from EfficientNetB0. Besides the medium/large confusio
 
 ![Error analysis](figures/error_analysis.png)
 
+## Web app
+
+**Live demo:** https://aircraft-recognition-cnn.streamlit.app/
+
+A Streamlit front end lets anyone try the trained models in the browser, with no installation.
+
+1. **Choose a model:** the fine-tuned EfficientNetB0 or the custom CNN.
+2. **Choose an image:** click one of 9 real RarePlanes test crops (3 per class), or upload your own JPG/PNG.
+3. **Result:** the predicted class with its confidence and a probability bar for each class. For the samples, the app also shows whether the prediction is correct.
+
+A second tab, **How the models perform**, shows the results table, confusion matrices, training curves, ROC curves and error analysis.
+
+Preprocessing matches training exactly: RGB, bilinear resize to 128×128, pixel values kept in the 0–255 range. Both models do their own normalization internally (a `Rescaling(1/255)` layer in the custom CNN, built-in preprocessing in EfficientNetB0).
+
+![Web app screenshot](figures/web_app.png)
+
 ## How to run
+
+### Training notebook (Kaggle)
 
 The notebook was built for Kaggle with a GPU. The easiest way is to open the [Kaggle notebook](https://www.kaggle.com/code/bunyodkamalov1/aircraft-recognition-cnn-rareplanes), which already has the dataset attached.
 
@@ -124,6 +152,21 @@ The notebook was built for Kaggle with a GPU. The easiest way is to open the [Ka
 **Requirements:** Python 3, TensorFlow / Keras, NumPy, pandas, scikit-learn, matplotlib, seaborn.
 
 > Results can vary by a few percentage points between runs, because GPU training is not fully deterministic, even with a fixed seed (42).
+
+### Web app (locally)
+
+Requires Python 3.10–3.12.
+
+```bash
+git clone https://github.com/bunyodkamalov/aircraft-recognition-cnn.git
+cd aircraft-recognition-cnn
+python -m venv .venv
+# Windows: .venv\Scripts\activate    macOS/Linux: source .venv/bin/activate
+pip install -r app/requirements.txt
+streamlit run app/app.py
+```
+
+Then open http://localhost:8501 in your browser.
 
 ## Future work
 - Train on a mix of synthetic and real data
