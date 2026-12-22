@@ -1,13 +1,13 @@
 # Aircraft-type recognition from synthetic to real satellite imagery
 
-[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25463969.svg)](https://doi.org/10.5281/zenodo.25463969)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25524124.svg)](https://doi.org/10.5281/zenodo.25524124)
 [![Streamlit App](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://aircraft-recognition-cnn.streamlit.app/)
 
 **Team Pioneers:** Bunyod Kamalov, Ece Yanar
 
 This project sorts civil aircraft in satellite image crops into three size classes: **small**, **medium** and **large civil**. We compare a CNN trained from scratch with a transfer-learning model, EfficientNetB0 pretrained on ImageNet. We also test how well a model trained **only on synthetic images** works on real satellite imagery.
 
-**Links:** [Live web app](https://aircraft-recognition-cnn.streamlit.app/) · [Kaggle notebook](https://www.kaggle.com/code/bunyodkamalov1/aircraft-recognition-cnn-rareplanes) · [Kaggle dataset](https://www.kaggle.com/datasets/bunyodkamalov1/rareplanes) · [Zenodo DOI](https://doi.org/10.5281/zenodo.25463969)
+**Links:** [Live web app](https://aircraft-recognition-cnn.streamlit.app/) · [Kaggle notebook](https://www.kaggle.com/code/bunyodkamalov1/aircraft-recognition-cnn-rareplanes) · [Kaggle dataset](https://www.kaggle.com/datasets/bunyodkamalov1/rareplanes) · [Zenodo DOI](https://doi.org/10.5281/zenodo.25524124)
 
 ## Repository structure
 
@@ -179,7 +179,7 @@ Then open http://localhost:8501 in your browser.
 
 If you use this work, please cite:
 
-> Bunyod Kamalov. (2026). bunyodkamalov/aircraft-recognition-cnn: v1.0.0 – Phase 2 submission (Version v1.0.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25463969
+> Bunyod Kamalov. (2026). bunyodkamalov/aircraft-recognition-cnn: v1.1.0 – Web app (Version v1.1.0) [Computer software]. Zenodo. https://doi.org/10.5281/zenodo.25524124
 
 ## License
 
